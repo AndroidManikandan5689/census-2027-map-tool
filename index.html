@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Census Field Map Builder</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header id="header">
+        <div class="header-section header-left">
+            <svg class="app-logo" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <h1>Census Field Map Builder</h1>
+        </div>
+        <div class="header-section header-actions">
+            <button id="btn-load-image" class="header-btn primary-btn" title="Load satellite image">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Load Image
+            </button>
+            <div class="header-divider"></div>
+            <button id="btn-save" class="header-btn" title="Save project (Ctrl+S)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save
+            </button>
+            <button id="btn-load-project" class="header-btn" title="Open saved project">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                Open
+            </button>
+            <div class="header-divider"></div>
+            <button id="btn-export" class="header-btn accent-btn" title="Export A3 landscape map">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Export A3 Map
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div id="main">
+        <!-- Left Toolbar -->
+        <aside id="left-toolbar">
+            <div class="tool-group">
+                <span class="tool-group-label">Navigate</span>
+                <button class="tool-btn active" data-tool="pan" title="Pan / Move canvas (P)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 9.5V6a2 2 0 00-4 0v8l-1.46-1.46a2 2 0 00-2.83 2.83L6.34 20A4 4 0 009.17 21H14a4 4 0 004-4v-5a2 2 0 00-4 0"/></svg>
+                    <span class="tool-name">Pan</span>
+                    <kbd>P</kbd>
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <span class="tool-group-label">Trace</span>
+                <button class="tool-btn" data-tool="boundary" title="Draw survey boundary polygon (D)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/></svg>
+                    <span class="tool-name">Boundary</span>
+                    <kbd>D</kbd>
+                </button>
+                <button class="tool-btn" data-tool="building" title="Draw building as polygon — click corners, double-click to close (B)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                    <span class="tool-name">Building</span>
+                    <kbd>B</kbd>
+                </button>
+                <button class="tool-btn" data-tool="rect" title="Draw rectangular building — click two opposite corners (R)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>
+                    <span class="tool-name">Rectangle</span>
+                    <kbd>R</kbd>
+                </button>
+                <button class="tool-btn" data-tool="road" title="Draw road / lane — click points, double-click to finish (L)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19L8 5"/><path d="M16 5l4 14"/><line x1="12" y1="5" x2="12" y2="8" stroke-dasharray="2 3"/><line x1="12" y1="11" x2="12" y2="14" stroke-dasharray="2 3"/><line x1="12" y1="17" x2="12" y2="19"/></svg>
+                    <span class="tool-name">Road</span>
+                    <kbd>L</kbd>
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <span class="tool-group-label">Survey</span>
+                <button class="tool-btn" data-tool="start" title="Place START marker (S)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span class="tool-name">Start</span>
+                    <kbd>S</kbd>
+                </button>
+                <button class="tool-btn" data-tool="finish" title="Place FINISH marker (F)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    <span class="tool-name">Finish</span>
+                    <kbd>F</kbd>
+                </button>
+                <button class="tool-btn" data-tool="route" title="Draw survey route — click waypoints (W)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    <span class="tool-name">Route</span>
+                    <kbd>W</kbd>
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <span class="tool-group-label">Edit</span>
+                <button class="tool-btn" data-tool="select" title="Select element (V)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+                    <span class="tool-name">Select</span>
+                    <kbd>V</kbd>
+                </button>
+                <button class="tool-btn" data-tool="eraser" title="Click element to delete (X)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    <span class="tool-name">Eraser</span>
+                    <kbd>X</kbd>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== CANVAS AREA ==================== -->
+        <div id="canvas-container">
+            <canvas id="map-canvas"></canvas>
+
+            <!-- Welcome overlay — shown when no image loaded -->
+            <div id="welcome-overlay">
+                <div class="welcome-card">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                    <h2>Census Field Map Builder</h2>
+                    <p>Load a satellite image to begin tracing buildings and creating your census field survey map.</p>
+                    <button id="btn-load-welcome" class="welcome-btn">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Load Satellite Image
+                    </button>
+                    <div class="welcome-steps">
+                        <h3>Workflow</h3>
+                        <ol>
+                            <li><strong>Load</strong> satellite image</li>
+                            <li><strong>Trace</strong> the survey boundary (yellow polygon)</li>
+                            <li><strong>Draw</strong> all buildings inside the boundary</li>
+                            <li><strong>Draw</strong> roads and lanes</li>
+                            <li><strong>Set</strong> Start &amp; Finish points</li>
+                            <li><strong>Draw</strong> survey walking route</li>
+                            <li><strong>Auto-number</strong> all buildings</li>
+                            <li><strong>Export</strong> clean A3 pencil-sketch map</li>
+                        </ol>
+                    </div>
+                    <div class="welcome-shortcuts">
+                        <h3>Key Shortcuts</h3>
+                        <div class="shortcut-grid">
+                            <span><kbd>P</kbd> Pan</span>
+                            <span><kbd>B</kbd> Building</span>
+                            <span><kbd>R</kbd> Rectangle</span>
+                            <span><kbd>L</kbd> Road</span>
+                            <span><kbd>D</kbd> Boundary</span>
+                            <span><kbd>V</kbd> Select</span>
+                            <span><kbd>X</kbd> Eraser</span>
+                            <span><kbd>Esc</kbd> Cancel</span>
+                            <span><kbd>Del</kbd> Delete</span>
+                            <span><kbd>Ctrl+Z</kbd> Undo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RIGHT SIDEBAR ==================== -->
+        <aside id="right-sidebar">
+            <!-- Buildings Section -->
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <h3>Buildings</h3>
+                    <span id="building-count" class="badge">0</span>
+                </div>
+                <button id="btn-auto-number" class="sidebar-btn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="3" x2="10" y2="21"/><polyline points="4 8 10 3 16 8"/><path d="M14 13h5l-3 4h5"/></svg>
+                    Auto-Number Buildings
+                </button>
+                <div id="building-list-container">
+                    <ul id="building-list"></ul>
+                    <p id="building-list-empty" class="empty-msg">No buildings traced yet.<br>Use <kbd>B</kbd> or <kbd>R</kbd> to draw.</p>
+                </div>
+            </div>
+
+            <!-- Roads Section -->
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <h3>Roads</h3>
+                    <span id="road-count" class="badge">0</span>
+                </div>
+            </div>
+
+            <!-- Survey Section -->
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <h3>Survey Info</h3>
+                </div>
+                <div class="info-grid">
+                    <span class="info-label">Start:</span>
+                    <span id="start-status" class="info-value not-set">Not set</span>
+                    <span class="info-label">Finish:</span>
+                    <span id="finish-status" class="info-value not-set">Not set</span>
+                    <span class="info-label">Route pts:</span>
+                    <span id="route-count" class="info-value">0</span>
+                </div>
+                <button id="btn-clear-route" class="sidebar-btn danger-btn" style="margin-top:8px">Clear Route</button>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <h3>Display</h3>
+                </div>
+                <div class="setting-row">
+                    <label for="image-opacity">Image Opacity</label>
+                    <div class="range-wrap">
+                        <input type="range" id="image-opacity" min="0" max="100" value="100">
+                        <span id="opacity-value">100%</span>
+                    </div>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <label><input type="checkbox" id="show-numbers" checked> Show Numbers</label>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <label><input type="checkbox" id="show-boundary-mask" checked> Dim Outside Boundary</label>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <label><input type="checkbox" id="snap-to-vertex" checked> Snap to Vertices</label>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="sidebar-section">
+                <button id="btn-clear-all" class="sidebar-btn danger-btn full-width">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                    Clear All Drawings
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== STATUS BAR ==================== -->
+    <footer id="status-bar">
+        <div class="status-section">
+            <span class="status-label">Tool:</span>
+            <span id="current-tool-display">Pan</span>
+        </div>
+        <div class="status-section">
+            <span class="status-label">Pos:</span>
+            <span id="coords">0, 0</span>
+        </div>
+        <div class="status-section">
+            <span class="status-label">Zoom:</span>
+            <span id="zoom-level">100%</span>
+        </div>
+        <div class="status-section status-message-section">
+            <span id="status-message">Ready — load a satellite image to begin.</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBNvBQake0UXU1yXXBo3TRCdUuUtBkalSY",
+            authDomain: "chozhanaaduapps-81d6a.firebaseapp.com",
+            projectId: "chozhanaaduapps-81d6a",
+            storageBucket: "chozhanaaduapps-81d6a.firebasestorage.app",
+            messagingSenderId: "994830941389",
+            appId: "1:994830941389:web:44ac77b407b0fab7ef3d84",
+            measurementId: "G-N2PRJPMDBS"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+</body>
+</html>

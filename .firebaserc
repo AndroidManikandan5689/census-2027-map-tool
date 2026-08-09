@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "chozhanaaduapps-81d6a"
+  },
+  "targets": {
+    "chozhanaaduapps-81d6a": {
+      "hosting": {
+        "chozhanaadu-census": {
+          "site": "chozhanaadu-census",
+          "public": "."
+        }
+      }
+    }
+  }
+}
