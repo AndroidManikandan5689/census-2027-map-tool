@@ -1356,15 +1356,36 @@ function doExport() {
     drawCompassRose(ectx, mapX + 60, mapY + mapH - 60);
 
     // Download — use toDataURL for reliable filename in all browsers
-    const filename = `Census_Field_Map_A3_${new Date().toISOString().slice(0, 10)}.png`;
+    const baseFilename = `Census_Field_Map_A3_${new Date().toISOString().slice(0, 10)}`;
     const dataUrl = offscreen.toDataURL('image/png');
+    
+    // 1. Download PNG
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = filename;
+    a.download = `${baseFilename}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    showToast('A3 map exported successfully!', 'success');
+
+    // 2. Download PDF
+    if (window.jspdf && window.jspdf.jsPDF) {
+        try {
+            // A3 landscape is 420x297 mm
+            const doc = new window.jspdf.jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: 'a3'
+            });
+            doc.addImage(dataUrl, 'PNG', 0, 0, 420, 297);
+            doc.save(`${baseFilename}.pdf`);
+            showToast('A3 map exported as PNG and PDF successfully!', 'success');
+        } catch (e) {
+            console.error("PDF generation error:", e);
+            showToast('A3 map exported as PNG, but PDF failed.', 'warning');
+        }
+    } else {
+        showToast('A3 map exported as PNG!', 'success');
+    }
 }
 
 function drawExportHeader(ectx, W, E) {
