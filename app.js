@@ -504,8 +504,10 @@ function onKeyDown(e) {
         return;
     }
 
+    const isCtrl = e.ctrlKey || e.metaKey;
+
     // Ctrl+C — Copy selected building
-    if (e.ctrlKey && e.key === 'c') {
+    if (isCtrl && e.key.toLowerCase() === 'c') {
         if (state.selectedId !== null && state.selectedType === 'building') {
             const b = state.buildings.find(b => b.id === state.selectedId);
             if (b) {
@@ -516,8 +518,29 @@ function onKeyDown(e) {
         return;
     }
 
+    // Ctrl+X — Cut selected building
+    if (isCtrl && e.key.toLowerCase() === 'x') {
+        if (state.selectedId !== null && state.selectedType === 'building') {
+            const b = state.buildings.find(b => b.id === state.selectedId);
+            if (b) {
+                state.clipboard = { type: 'building', points: b.points.map(p => ({ x: p.x, y: p.y })) };
+                
+                // Now delete it
+                saveHistoryState();
+                state.buildings = state.buildings.filter(bldg => bldg.id !== state.selectedId);
+                state.selectedId = null;
+                state.selectedType = null;
+                
+                refreshSidebar();
+                render();
+                setStatusMessage('Building cut to clipboard.');
+            }
+        }
+        return;
+    }
+
     // Ctrl+V — Paste building from clipboard
-    if (e.ctrlKey && e.key === 'v') {
+    if (isCtrl && e.key.toLowerCase() === 'v') {
         if (state.clipboard && state.clipboard.type === 'building') {
             saveHistoryState();
             
@@ -556,28 +579,28 @@ function onKeyDown(e) {
     }
 
     // Ctrl+Z — Undo
-    if (e.ctrlKey && e.key === 'z') {
+    if (isCtrl && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
         return;
     }
 
     // Ctrl+Y or Ctrl+Shift+Z — Redo
-    if ((e.ctrlKey && e.key === 'y') || (e.ctrlKey && e.shiftKey && e.key === 'Z')) {
+    if ((isCtrl && e.key.toLowerCase() === 'y') || (isCtrl && e.shiftKey && e.key.toLowerCase() === 'z')) {
         e.preventDefault();
         redo();
         return;
     }
 
     // Ctrl+S — Save project
-    if (e.ctrlKey && e.key === 's') {
+    if (isCtrl && e.key.toLowerCase() === 's') {
         e.preventDefault();
         saveProject();
         return;
     }
 
     // Tool shortcuts (only when not typing in an input)
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (isCtrl || e.altKey) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
     const toolMap = {
