@@ -100,9 +100,11 @@ const state = {
     selectedType: null,  // 'building' | 'road'
     hoveredId: null,
     hoveredType: null,
+    clipboard: null,
 
     // Mouse state
     isDragging: false,
+    mouseWorld: null,
     dragStartX: 0,
     dragStartY: 0,
     panStartX: 0,
@@ -337,6 +339,25 @@ function onMouseDown(e) {
             }
             break;
 
+        case 'stamp':
+            saveHistoryState();
+            const size = 30; // standard stamp size
+            const stampPts = [
+                { x: world.x - size/2, y: world.y - size/2 },
+                { x: world.x + size/2, y: world.y - size/2 },
+                { x: world.x + size/2, y: world.y + size/2 },
+                { x: world.x - size/2, y: world.y + size/2 },
+            ];
+            state.buildings.push({
+                id: state.nextBuildingId++,
+                points: stampPts,
+                number: null,
+            });
+            refreshSidebar();
+            render();
+            setStatusMessage(`Stamped building. Total: ${state.buildings.length}`);
+            break;
+
         case 'start':
             saveHistoryState();
             state.startPoint = { x: world.x, y: world.y };
@@ -483,6 +504,57 @@ function onKeyDown(e) {
         return;
     }
 
+    // Ctrl+C — Copy selected building
+    if (e.ctrlKey && e.key === 'c') {
+        if (state.selectedId !== null && state.selectedType === 'building') {
+            const b = state.buildings.find(b => b.id === state.selectedId);
+            if (b) {
+                state.clipboard = { type: 'building', points: b.points.map(p => ({ x: p.x, y: p.y })) };
+                setStatusMessage('Building copied to clipboard.');
+            }
+        }
+        return;
+    }
+
+    // Ctrl+V — Paste building from clipboard
+    if (e.ctrlKey && e.key === 'v') {
+        if (state.clipboard && state.clipboard.type === 'building') {
+            saveHistoryState();
+            
+            let newPoints;
+            if (state.mouseWorld) {
+                let cx = 0, cy = 0;
+                for (let p of state.clipboard.points) { cx += p.x; cy += p.y; }
+                cx /= state.clipboard.points.length;
+                cy /= state.clipboard.points.length;
+                
+                const dx = state.mouseWorld.x - cx;
+                const dy = state.mouseWorld.y - cy;
+                
+                newPoints = state.clipboard.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
+            } else {
+                const offset = 20; 
+                newPoints = state.clipboard.points.map(p => ({ x: p.x + offset, y: p.y + offset }));
+                state.clipboard.points = newPoints; // update clipboard points so next paste offsets again
+            }
+            
+            const newId = state.nextBuildingId++;
+            state.buildings.push({
+                id: newId,
+                points: newPoints,
+                number: null,
+            });
+            
+            state.selectedId = newId;
+            state.selectedType = 'building';
+            
+            refreshSidebar();
+            render();
+            setStatusMessage('Building pasted.');
+        }
+        return;
+    }
+
     // Ctrl+Z — Undo
     if (e.ctrlKey && e.key === 'z') {
         e.preventDefault();
@@ -513,6 +585,7 @@ function onKeyDown(e) {
         'd': 'boundary',
         'b': 'building',
         'r': 'rect',
+        'q': 'stamp',
         'l': 'road',
         's': 'start',
         'f': 'finish',
